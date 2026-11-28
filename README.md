@@ -4,7 +4,7 @@ docent joins an editor (Helix), a coding harness (Claude Code, oh-my-pi, codex, 
 
 ![docent: Helix on the left, the harness and a tour pane on the right (old layout)](demo.png)
 
-Requirements: macOS or Linux, Zellij 0.45+, Helix 25.07+, Go 1.27+ and Rust through rustup (to build), fzf (for `docent new`).
+Requirements: macOS or Linux, Zellij 0.46+, Helix 25.07+, Go 1.27+ and Rust through rustup (to build), fzf (for `docent new`).
 
 Full documentation: [docs/](docs/README.md).
 

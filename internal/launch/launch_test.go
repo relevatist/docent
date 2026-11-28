@@ -167,7 +167,7 @@ func TestRunInsideZellij(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(warn, "0.45") {
+	if !strings.Contains(warn, "0.46") {
 		t.Errorf("want version warning, got %q", warn)
 	}
 	last := f.Calls[len(f.Calls)-1]
@@ -212,7 +212,7 @@ func TestRunOutsideZellijSessionExists(t *testing.T) {
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	f.Out = map[string]string{"--version": "zellij 0.45.1", "list-sessions --no-formatting": "x [Created 1s ago] \napp [Created 2s ago] \n"}
+	f.Out = map[string]string{"--version": "zellij 0.46.1", "list-sessions --no-formatting": "x [Created 1s ago] \napp [Created 2s ago] \n"}
 	var warn bytes.Buffer
 	if err := Run(f, attach, &warn, dir, "", cat, assets.ZellijLayout, "", false); err != nil {
 		t.Fatal(err)
@@ -288,7 +288,7 @@ func TestRunOutsideZellijSessions(t *testing.T) {
 		{"app [Created 3s ago] \n", [][]string{{"--session", "app", "action", "new-tab", "--layout-string", kdl, "--name", "app", "--cwd", "DIR"}}, []string{"attach", "app"}, ""},
 		{"app [Created 3m ago] (EXITED - attach to resurrect)\n", [][]string{{"delete-session", "app"}}, []string{"--session", "app", "--new-session-with-layout", kdl}, "docent: removed exited session record \"app\"\n"},
 	} {
-		f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.45.1", "list-sessions --no-formatting": tc.sessions}}
+		f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.46.1", "list-sessions --no-formatting": tc.sessions}}
 		var got []string
 		attach := func(_ string, args ...string) error {
 			if len(args) == 4 {
@@ -341,7 +341,8 @@ func TestRunMissingDir(t *testing.T) {
 
 func TestOldVersion(t *testing.T) {
 	for out, want := range map[string]bool{
-		"zellij 0.45.1\n": false,
+		"zellij 0.46.1\n": false,
+		"zellij 0.45.1":   true,
 		"zellij 0.46.0":   false,
 		"zellij 1.0.0":    false,
 		"zellij 0.44.3":   true,

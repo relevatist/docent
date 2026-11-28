@@ -4,7 +4,7 @@
 |---------|-------|-----|
 | `must run inside a docent workstream` | The command ran outside a Zellij pane. | Run it in a pane of a docent tab. |
 | `no "editor" pane in this tab` (or `harness`, `shell`) | docent did not open the tab, or a pane has a new name. | Open the tab with `docent`. Do not rename its panes. |
-| `docent needs zellij 0.45 or later` | Zellij is too old. | Upgrade Zellij. |
+| `docent needs zellij 0.46 or later` | Zellij is too old. | Upgrade Zellij. |
 | `docent new: must run inside Zellij` | `docent new` ran outside Zellij. | Use `Alt w`, or run `docent new` in a Zellij pane. |
 | `fzf is not on PATH` | `docent new` needs fzf. | Install fzf. |
 | `docent install: <name> is not on PATH` | docent installs only for commands that it finds. | Install the harness first, or leave it out. |

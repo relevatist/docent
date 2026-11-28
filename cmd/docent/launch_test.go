@@ -41,7 +41,7 @@ func launchInZellij(t *testing.T, cfg, harness string, w io.Writer) string {
 		t.Fatal(err)
 	}
 	t.Setenv("ZELLIJ", "0")
-	f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.45.1"}}
+	f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.46.1"}}
 	if err := launchDir(f, nil, w, t.TempDir(), "", harness, "", "", false); err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func TestLaunchRecordsRecent(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", conf)
 	t.Setenv("ZELLIJ", "0")
 	dir := t.TempDir()
-	f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.45.1"}}
+	f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.46.1"}}
 	var w bytes.Buffer
 	if err := launchDir(f, nil, &w, dir, "", "cat", "", "", false); err != nil {
 		t.Fatal(err)
@@ -103,7 +103,7 @@ func TestLaunchRecordsBeforeAttach(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("ZELLIJ", "")
 	dir := t.TempDir()
-	f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.45.1"}}
+	f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.46.1"}}
 	attached := 0
 	attach := func(string, ...string) error {
 		attached++
@@ -148,7 +148,7 @@ func TestLaunchLayout(t *testing.T) {
 		{pair, false, "// pair"},
 		{"", true, "zellij:tab-bar"},
 	} {
-		f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.45.1"}}
+		f := &zellij.Fake{Out: map[string]string{"--version": "zellij 0.46.1"}}
 		if err := launchDir(f, nil, io.Discard, t.TempDir(), "", "cat", "", tc.layout, tc.builtin); err != nil {
 			t.Fatal(err)
 		}

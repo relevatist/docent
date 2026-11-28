@@ -18,7 +18,7 @@ If you want a change, open an issue.
 
 - Go 1.27+
 - [golangci-lint](https://golangci-lint.run/) for `make lint`
-- Zellij 0.45+ and Helix 25.07+ for the integration test
+- Zellij 0.46+ and Helix 25.07+ for the integration test
 - [rustup](https://rustup.rs/) and cargo to build docent (for its Zellij plugin)
 
 ## Build and test

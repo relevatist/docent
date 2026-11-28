@@ -32,7 +32,7 @@ func newFake(t *testing.T, cfg, dir, harness string) *zellij.Fake {
 		harnessPane = fmt.Sprintf(`{"id":3,"title":"harness","tab_id":7,"tab_name":"app-2","terminal_command":%q},`, harness)
 	}
 	return &zellij.Fake{Out: map[string]string{
-		"--version": "zellij 0.45.1",
+		"--version": "zellij 0.46.1",
 		"action list-panes --all --json": fmt.Sprintf(`[
 			{"id":0,"title":"editor","tab_id":4,"tab_name":"app","pane_cwd":%q,"terminal_command":"hx"},
 			{"id":2,"title":"editor","tab_id":7,"tab_name":"app-2","pane_cwd":"/elsewhere","terminal_command":"hx"},

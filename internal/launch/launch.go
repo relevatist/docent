@@ -90,7 +90,7 @@ type Attach func(dir string, args ...string) error
 // (see Layout): a new tab when inZellij, else a session. Both are called name,
 // or the dir basename if name is empty. If that session is live, the tab is
 // added to it and docent attaches; if it is exited, its record is deleted and
-// a new session starts. It warns on w when zellij is below 0.45.
+// a new session starts. It warns on w when zellij is below 0.46.
 func Run(r zellij.Runner, attach Attach, w io.Writer, dir, name string, harness config.Harness, tmpl, layoutPath string, inZellij bool) (err error) {
 	if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
 		return fmt.Errorf("%s: not a directory", dir)
@@ -101,7 +101,7 @@ func Run(r zellij.Runner, attach Attach, w io.Writer, dir, name string, harness 
 		return err
 	}
 	if out, _ := r.Run("--version"); OldVersion(string(out)) {
-		if _, err := fmt.Fprintf(w, "docent: warning: docent needs zellij 0.45 or later, found %q\n", strings.TrimSpace(string(out))); err != nil {
+		if _, err := fmt.Fprintf(w, "docent: warning: docent needs zellij 0.46 or later, found %q\n", strings.TrimSpace(string(out))); err != nil {
 			return err
 		}
 	}
@@ -153,7 +153,7 @@ func sessionState(out, name string) (found, exited bool) {
 	return false, false
 }
 
-// OldVersion reports whether `zellij --version` output is below 0.45 or unparsable.
+// OldVersion reports whether `zellij --version` output is below 0.46 or unparsable.
 func OldVersion(out string) bool {
 	_, v, _ := strings.Cut(strings.TrimSpace(out), " ")
 	major, rest, _ := strings.Cut(v, ".")
@@ -163,5 +163,5 @@ func OldVersion(out string) bool {
 	if err1 != nil || err2 != nil {
 		return true
 	}
-	return ma == 0 && mi < 45
+	return ma == 0 && mi < 46
 }

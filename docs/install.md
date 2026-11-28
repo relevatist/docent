@@ -3,7 +3,7 @@
 ## Requirements
 
 - macOS or Linux
-- Zellij 0.45+
+- Zellij 0.46+
 - Helix 25.07+
 - Go 1.27+ and [rustup](https://rustup.rs/) (to build)
 - fzf (for `docent new`)
