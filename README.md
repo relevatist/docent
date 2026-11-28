@@ -1,6 +1,6 @@
 # docent
 
-docent joins an editor (Helix), a coding harness (Claude Code, oh-my-pi, codex, ...), and a shell in one Zellij tab. The harness can show you code in the editor and walk you through its changes one step at a time.
+docent joins an editor (Helix), a coding harness (Claude Code, oh-my-pi, codex, Antigravity CLI, ...), and a shell in one Zellij tab. The harness can show you code in the editor and walk you through its changes one step at a time.
 
 ![docent: Helix on the left, the harness and a tour pane on the right (old layout)](demo.png)
 

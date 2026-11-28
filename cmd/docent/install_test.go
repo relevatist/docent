@@ -49,6 +49,12 @@ if [ "$*" = "plugin marketplace list --json" ]; then
 fi
 `
 
+// fakeAgy records each agy call and copies the plugin directory it installs.
+const fakeAgy = `#!/bin/sh
+echo "$*" >> "$FAKE_AGY_LOG"
+cp -R "$3" "$FAKE_AGY_PLUGIN"
+`
+
 type fakes struct {
 	log, marketplaces string
 }
@@ -58,13 +64,16 @@ type fakes struct {
 func fakeHarnesses(t *testing.T, names ...string) fakes {
 	t.Helper()
 	if len(names) == 0 {
-		names = []string{"claude", "codex", "omp", "zellij"}
+		names = []string{"agy", "claude", "codex", "omp", "zellij"}
 	}
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "bin")
 	for _, name := range names {
 		script := "#!/bin/sh\n"
-		if name == "claude" {
+		switch name {
+		case "agy":
+			script = fakeAgy
+		case "claude":
 			script = fakeClaude
 		}
 		writeTestFile(t, filepath.Join(bin, name), script)
@@ -73,6 +82,8 @@ func fakeHarnesses(t *testing.T, names ...string) fakes {
 	t.Setenv("PATH", bin+":/usr/bin:/bin")
 	t.Setenv("FAKE_CLAUDE_LOG", f.log)
 	t.Setenv("FAKE_CLAUDE_MARKETPLACES", f.marketplaces)
+	t.Setenv("FAKE_AGY_LOG", filepath.Join(dir, "agy.log"))
+	t.Setenv("FAKE_AGY_PLUGIN", filepath.Join(dir, "agy-plugin"))
 	return f
 }
 
@@ -167,6 +178,34 @@ func TestInstallMissingCommand(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(home, ".agents")); !os.IsNotExist(err) {
 		t.Error("wrote the codex skill although claude is missing")
+	}
+}
+
+func TestInstallAgy(t *testing.T) {
+	tempHome(t)
+	fakeHarnesses(t)
+	var out, errw bytes.Buffer
+	if code := installCmd([]string{"agy"}, &out, &errw, false, nil); code != 0 {
+		t.Fatalf("exit %d: %s", code, errw.String())
+	}
+	call := strings.Fields(readFile(t, os.Getenv("FAKE_AGY_LOG")))
+	if len(call) != 3 || call[0] != "plugin" || call[1] != "install" {
+		t.Fatalf("agy call = %q; want plugin install <dir>", call)
+	}
+	if _, err := os.Stat(call[2]); !os.IsNotExist(err) {
+		t.Error("temporary plugin directory was not removed")
+	}
+	plugin := os.Getenv("FAKE_AGY_PLUGIN")
+	if readFile(t, filepath.Join(plugin, "skills/docent/SKILL.md")) != assets.Skill {
+		t.Error("plugin skill differs from the shipped skill")
+	}
+	for _, name := range []string{"plugin.json", "hooks.json"} {
+		if !strings.Contains(readFile(t, filepath.Join(plugin, name)), "docent") {
+			t.Errorf("plugin %s is missing or wrong", name)
+		}
+	}
+	if !strings.Contains(out.String(), "$ agy plugin install "+call[2]+"\n") {
+		t.Errorf("output does not show the agy command:\n%s", out.String())
 	}
 }
 
@@ -269,8 +308,8 @@ func TestInstallChecklist(t *testing.T) {
 	if code := installCmd(nil, &out, &errw, true, pick); code != 0 {
 		t.Fatalf("exit %d: %s", code, errw.String())
 	}
-	if !slices.Equal(found, []bool{false, true, true, true}) {
-		t.Errorf("checked = %v; want claude unchecked, codex, omp, and zellij checked", found)
+	if !slices.Equal(found, []bool{false, false, true, true, true}) {
+		t.Errorf("checked = %v; want agy and claude unchecked, codex, omp, and zellij checked", found)
 	}
 	if readFile(t, filepath.Join(home, ".agents/skills/docent/SKILL.md")) != assets.Skill {
 		t.Error("checked harness was not installed")

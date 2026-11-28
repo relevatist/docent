@@ -209,7 +209,7 @@ func runFzf(args []string, in iter.Seq[string]) ([]string, int, error) {
 // harnesses returns the harness candidates in order, each once.
 func harnesses(in PickerInput) []string {
 	var hs []string
-	for _, h := range slices.Concat([]string{in.Harness}, slices.Sorted(slices.Values(in.Aliases)), []string{"claude", "omp", "codex"}) {
+	for _, h := range slices.Concat([]string{in.Harness}, slices.Sorted(slices.Values(in.Aliases)), []string{"claude", "omp", "codex", "agy"}) {
 		if h != "" && !slices.Contains(hs, h) {
 			hs = append(hs, h)
 		}

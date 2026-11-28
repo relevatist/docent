@@ -24,6 +24,7 @@ type harness struct {
 }
 
 var harnesses = []harness{
+	{"agy", "Antigravity CLI", "plugin: skill + reload hook"},
 	{"claude", "Claude Code", "plugin: skill + reload hook"},
 	{"codex", "Codex", "skill"},
 	{"omp", "oh-my-pi", "skill + reload extension"},
@@ -68,10 +69,11 @@ func installCmd(args []string, out, w io.Writer, tty bool, pick pickFunc) int {
 	force := fs.Bool("force", false, "overwrite a changed skill or extension file, or a changed docent node in the Zellij config")
 	var usageErr error
 	fs.Usage = func() {
-		_, usageErr = fmt.Fprintln(w, `Usage: docent install [claude|codex|omp|zellij]... [--force]
+		_, usageErr = fmt.Fprintln(w, `Usage: docent install [agy|claude|codex|omp|zellij]... [--force]
 
 Install docent for each named harness. With no names on a terminal, choose
 from a checklist.
+  agy     Antigravity CLI plugin (skill + reload hook), through the agy CLI
   claude  Claude Code plugin (skill + reload hook), through the claude CLI
   codex   ~/.agents/skills/docent/SKILL.md
   omp     ~/.agents/skills/docent/SKILL.md, ~/.omp/agent/extensions/docent-reload.ts
@@ -91,7 +93,7 @@ from a checklist.
 	}
 	for _, name := range names {
 		if !slices.ContainsFunc(harnesses, func(h harness) bool { return h.name == name }) {
-			_, _ = fmt.Fprintf(w, "docent install: unknown harness %q (want claude, codex, omp, or zellij)\n", name)
+			_, _ = fmt.Fprintf(w, "docent install: unknown harness %q (want agy, claude, codex, omp, or zellij)\n", name)
 			return 2
 		}
 	}
@@ -142,6 +144,7 @@ type install struct {
 	names     []string
 	force     bool
 	files     []fileTarget
+	agy       bool
 	pluginDir string // empty unless installing for claude
 	legacy    string // the skill path from before the Claude Code plugin
 	added     bool   // the docent marketplace is already registered from pluginDir
@@ -161,6 +164,8 @@ func newInstall(names []string, force bool) (*install, error) {
 	skill := fileTarget{filepath.Join(home, ".agents/skills/docent/SKILL.md"), assets.Skill}
 	for _, name := range names {
 		switch name {
+		case "agy":
+			in.agy = true
 		case "claude":
 			in.pluginDir = filepath.Join(data, "docent/claude-plugin")
 			in.legacy = filepath.Join(home, ".claude/skills/docent/SKILL.md")
@@ -266,10 +271,41 @@ func (in *install) apply(out, w io.Writer) error {
 			return err
 		}
 	}
+	if in.agy {
+		if err := applyAgy(out, w); err != nil {
+			return err
+		}
+	}
 	if in.pluginDir == "" {
 		return nil
 	}
 	return in.applyClaude(out, w)
+}
+
+// applyAgy installs the plugin from a temporary directory. agy copies it and
+// replaces an earlier install.
+func applyAgy(out, w io.Writer) error {
+	dir, err := os.MkdirTemp("", "docent-agy-")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	if err := os.CopyFS(dir, assets.AntigravityPlugin); err != nil {
+		return err
+	}
+	if err := writeFile(filepath.Join(dir, "skills/docent/SKILL.md"), []byte(assets.Skill)); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintln(out, "$ agy plugin install", dir); err != nil {
+		return err
+	}
+	cmd := exec.Command("agy", "plugin", "install", dir)
+	cmd.Stdout, cmd.Stderr = out, w
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("agy plugin install: %w", err)
+	}
+	_, err = fmt.Fprintln(out, "Start a new agy session to load the docent plugin.")
+	return err
 }
 
 func (in *install) applyClaude(out, w io.Writer) error {

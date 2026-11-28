@@ -79,7 +79,7 @@ Typed text SHALL filter the directory list with the fzf fuzzy match (scheme `pat
 - **THEN** docent prints that there is no directory for `nope` and opens nothing
 
 ### Requirement: Choose the harness
-`enter` in the directory list SHALL open the tab with the default harness: the harness of the current tab, or the config `harness` when docent cannot find one. `alt-enter` SHALL first show a harness list: the default harness, then the config aliases in name order, then `claude`, `omp`, `codex`, with each value once. In the harness list, `enter` SHALL choose the typed text (a command with args, or an alias name) when it has a space or nothing matches, else the selected harness.
+`enter` in the directory list SHALL open the tab with the default harness: the harness of the current tab, or the config `harness` when docent cannot find one. `alt-enter` SHALL first show a harness list: the default harness, then the config aliases in name order, then `claude`, `omp`, `codex`, `agy`, with each value once. In the harness list, `enter` SHALL choose the typed text (a command with args, or an alias name) when it has a space or nothing matches, else the selected harness.
 
 #### Scenario: Default from current tab
 - **WHEN** `docent new` runs in a workstream tab whose harness is `omp`, and the user presses `enter` on a directory

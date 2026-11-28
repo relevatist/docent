@@ -10,7 +10,7 @@ Lets any coding harness use docent through one generic agent skill, with small p
 docent SHALL ship one agent skill in the standard `SKILL.md` format. The skill SHALL tell the harness when and how to run `docent open`, `docent reload`, and `docent tour`, and SHALL define the tour file format with an example. The skill SHALL NOT depend on any one harness.
 
 #### Scenario: Harness reads the skill
-- **WHEN** Claude Code, oh-my-pi, or codex loads the skill
+- **WHEN** Claude Code, oh-my-pi, codex, or Antigravity CLI loads the skill
 - **THEN** the skill gives the commands and the tour format with no harness-specific steps
 
 ### Requirement: Skill only applies inside docent
@@ -21,7 +21,7 @@ The skill SHALL tell the harness to use docent commands only when the `ZELLIJ` e
 - **THEN** the skill tells it not to run docent commands
 
 ### Requirement: Install for chosen harnesses
-`docent install [claude|codex|omp|zellij]... [--force]` SHALL install docent for each named item. With no names on a terminal, it SHALL show a checklist of the three harnesses and `zellij`, each checked when its command is on `PATH`, and SHALL install the checked ones when the user confirms. With no names and no terminal, it SHALL print usage and exit 2. It SHALL print each path it writes and each command it runs.
+`docent install [agy|claude|codex|omp|zellij]... [--force]` SHALL install docent for each named item. With no names on a terminal, it SHALL show a checklist of the four harnesses and `zellij`, each checked when its command is on `PATH`, and SHALL install the checked ones when the user confirms. With no names and no terminal, it SHALL print usage and exit 2. It SHALL print each path it writes and each command it runs.
 
 #### Scenario: Names given
 - **WHEN** the user runs `docent install codex omp`
@@ -29,7 +29,7 @@ The skill SHALL tell the harness to use docent commands only when the `ZELLIJ` e
 
 #### Scenario: Checklist
 - **WHEN** the user runs `docent install` on a terminal with `claude`, `omp`, and `zellij` on `PATH`
-- **THEN** a checklist shows Claude Code, oh-my-pi, and Zellij checked and codex unchecked
+- **THEN** a checklist shows Claude Code, oh-my-pi, and Zellij checked and Antigravity CLI and codex unchecked
 
 #### Scenario: Zellij item in the checklist
 - **WHEN** the checklist shows the `zellij` item
@@ -96,7 +96,7 @@ The repository root SHALL hold `.claude-plugin/marketplace.json` that lists the 
 - **THEN** Claude Code has the same skill and reload hook as after `docent install claude`
 
 ### Requirement: Reload after harness edits
-For harnesses with an after-edit hook, docent SHALL ship an adapter that runs `docent reload` after the harness edits or writes a file, and `docent install` SHALL install it. v1 SHALL ship a `PostToolUse` hook in the Claude Code plugin and an oh-my-pi extension. Harnesses without an adapter SHALL rely on the skill telling them to run `docent reload`.
+For harnesses with an after-edit hook, docent SHALL ship an adapter that runs `docent reload` after the harness edits or writes a file, and `docent install` SHALL install it. docent SHALL ship a `PostToolUse` hook in the Claude Code plugin, a `PostToolUse` hook in the Antigravity CLI plugin that matches `write_file` and `edit_file` (the tool names that agy 1.5.19 gives to hooks), and an oh-my-pi extension. Harnesses without an adapter SHALL rely on the skill telling them to run `docent reload`.
 
 #### Scenario: Claude Code edits a file
 - **WHEN** the Claude Code adapter is installed and Claude Code edits `a.go`
@@ -104,6 +104,10 @@ For harnesses with an after-edit hook, docent SHALL ship an adapter that runs `d
 
 #### Scenario: oh-my-pi edits a file
 - **WHEN** the oh-my-pi adapter is installed and oh-my-pi edits `a.go`
+- **THEN** the editor in the same tab reloads `a.go`
+
+#### Scenario: Antigravity CLI edits a file
+- **WHEN** the Antigravity CLI adapter is installed and agy writes or edits `a.go`
 - **THEN** the editor in the same tab reloads `a.go`
 
 #### Scenario: Hook outside docent
@@ -225,7 +229,6 @@ For `zellij`, docent SHALL also write its embedded plugin to `$XDG_DATA_HOME/doc
 - **WHEN** the `.wasm` file differs from the embedded one
 - **THEN** docent replaces it without `--force`, like the Claude Code plugin
 
-
 #### Scenario: Plugin node in a form docent cannot change
 - **WHEN** the first `load_plugins` node does not start its line, or does not end its line with `{`, or its markers are unpaired or out of order
 - **THEN** docent names the file and the problem, writes nothing for any item, and exits non-zero
@@ -244,3 +247,18 @@ For `zellij`, docent SHALL grant the plugin `WriteToStdin`, `ReadCliPipes`, and 
 #### Scenario: Install output
 - **WHEN** `docent install zellij` writes the plugin, the config, and the permission cache
 - **THEN** docent prints each of the three paths
+
+### Requirement: Antigravity CLI plugin
+For `agy`, docent SHALL write its embedded Antigravity CLI plugin (`plugin.json`, `hooks.json`, and the skill at `skills/docent/SKILL.md`) to a new temporary directory, run `agy plugin install <dir>`, and then remove the directory. agy copies the plugin to `~/.gemini/config/plugins/docent/` and replaces an earlier install. docent SHALL NOT edit agy settings or hook files.
+
+#### Scenario: First install
+- **WHEN** the user runs `docent install agy`
+- **THEN** docent prints and runs `agy plugin install <dir>`, and `agy plugin list` shows the `docent` plugin with the `docent` skill and the `docent-reload` hook
+
+#### Scenario: Reinstall
+- **WHEN** the user installs for `agy` again after upgrading docent
+- **THEN** agy replaces the installed plugin with the new binary's skill and hook
+
+#### Scenario: Temporary directory removed
+- **WHEN** `docent install agy` completes
+- **THEN** the temporary plugin directory no longer exists

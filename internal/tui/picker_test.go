@@ -162,7 +162,7 @@ func TestPickHarness(t *testing.T) {
 		if err != nil || !ok || got != (Picked{Dir: h, Harness: tt.want}) {
 			t.Errorf("pick = %+v, %v, %v; want harness %q", got, ok, err, tt.want)
 		}
-		if want := []string{"omp", "box", "claude", "omp-sandbox", "codex"}; !slices.Equal(f.calls[1].in, want) {
+		if want := []string{"omp", "box", "claude", "omp-sandbox", "codex", "agy"}; !slices.Equal(f.calls[1].in, want) {
 			t.Errorf("harness candidates = %q; want %q", f.calls[1].in, want)
 		}
 	}

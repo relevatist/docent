@@ -30,7 +30,7 @@ func TestSkillFrontmatter(t *testing.T) {
 			t.Errorf("SKILL.md body does not mention %q", s)
 		}
 	}
-	for _, h := range []string{"claude", "codex", "omp", "oh-my-pi", "PostToolUse"} {
+	for _, h := range []string{"agy", "antigravity", "claude", "codex", "omp", "oh-my-pi", "PostToolUse"} {
 		if regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(h) + `\b`).MatchString(body) {
 			t.Errorf("SKILL.md body mentions harness-specific %q", h)
 		}
@@ -54,38 +54,72 @@ func TestSkillTourExampleIsValidJSON(t *testing.T) {
 	}
 }
 
-func TestClaudeHooks(t *testing.T) {
-	var cfg struct {
-		Hooks map[string][]struct {
-			Matcher string `json:"matcher"`
-			Hooks   []struct {
-				Type    string `json:"type"`
-				Command string `json:"command"`
-			} `json:"hooks"`
-		} `json:"hooks"`
-	}
-	data, err := os.ReadFile("claude-plugin/hooks/hooks.json")
+type hookGroup struct {
+	Matcher string `json:"matcher"`
+	Hooks   []struct {
+		Type    string `json:"type"`
+		Command string `json:"command"`
+	} `json:"hooks"`
+}
+
+func readJSON(t *testing.T, path string, v any) {
+	t.Helper()
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(data, &cfg); err != nil {
+	if err := json.Unmarshal(data, v); err != nil {
 		t.Fatal(err)
 	}
-	groups := cfg.Hooks["PostToolUse"]
+}
+
+// checkReloadHook checks that groups run docent reload after each edit tool,
+// and only after those.
+func checkReloadHook(t *testing.T, groups []hookGroup, edit, other []string) {
+	t.Helper()
 	if len(groups) != 1 || len(groups[0].Hooks) != 1 {
-		t.Fatalf("want one PostToolUse hook, got %+v", cfg)
+		t.Fatalf("want one PostToolUse hook, got %+v", groups)
 	}
 	m := regexp.MustCompile("^(" + groups[0].Matcher + ")$")
-	for _, tool := range []string{"Edit", "Write", "MultiEdit", "NotebookEdit"} {
+	for _, tool := range edit {
 		if !m.MatchString(tool) {
 			t.Errorf("matcher %q misses %s", groups[0].Matcher, tool)
 		}
 	}
-	if m.MatchString("Read") || m.MatchString("Bash") {
-		t.Errorf("matcher %q matches read-only tools", groups[0].Matcher)
+	for _, tool := range other {
+		if m.MatchString(tool) {
+			t.Errorf("matcher %q matches %s", groups[0].Matcher, tool)
+		}
 	}
 	if h := groups[0].Hooks[0]; h.Type != "command" || h.Command != "docent reload --quiet" {
 		t.Errorf("hook = %+v", h)
+	}
+}
+
+func TestClaudeHooks(t *testing.T) {
+	var cfg struct {
+		Hooks map[string][]hookGroup `json:"hooks"`
+	}
+	readJSON(t, "claude-plugin/hooks/hooks.json", &cfg)
+	checkReloadHook(t, cfg.Hooks["PostToolUse"], []string{"Edit", "Write", "MultiEdit", "NotebookEdit"}, []string{"Read", "Bash"})
+}
+
+func TestAntigravityHooks(t *testing.T) {
+	var cfg map[string]map[string][]hookGroup
+	readJSON(t, "antigravity-plugin/hooks.json", &cfg)
+	if len(cfg) != 1 {
+		t.Fatalf("want one named hook, got %+v", cfg)
+	}
+	checkReloadHook(t, cfg["docent-reload"]["PostToolUse"],
+		[]string{"write_file", "edit_file"},
+		[]string{"read_file", "run_command"})
+}
+
+func TestAntigravityPluginFiles(t *testing.T) {
+	for _, name := range []string{"plugin.json", "hooks.json"} {
+		if _, err := fs.Stat(AntigravityPlugin, name); err != nil {
+			t.Error(err)
+		}
 	}
 }
 

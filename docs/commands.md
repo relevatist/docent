@@ -42,6 +42,6 @@ Pastes into the harness input. It never submits the input. You submit it.
 | `docent send ref src/a.go:10-20` | `@src/a.go:10-20 ` for claude and omp, `src/a.go:10-20 ` for others |
 | `docent send text` | standard input |
 
-The harness must enable bracketed paste (Claude Code, omp, and codex do). Otherwise, a newline in the sent text can submit it.
+The harness must enable bracketed paste (Claude Code, omp, codex, and agy do). Otherwise, a newline in the sent text can submit it.
 
 After a send, docent moves focus to the harness, unless the config sets `focus_on_send = false`.

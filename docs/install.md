@@ -56,6 +56,7 @@ The plugin writes docent's keys and text to the editor and harness panes. Withou
 rm "$(go env GOPATH)/bin/docent"                # or $GOBIN/docent
 claude plugin uninstall docent@docent           # claude
 claude plugin marketplace remove docent
+agy plugin uninstall docent                     # agy
 rm -rf ~/.local/share/docent                    # or $XDG_DATA_HOME/docent
 rm -rf ~/.agents/skills/docent                  # codex, omp
 rm ~/.omp/agent/extensions/docent-reload.ts     # omp
